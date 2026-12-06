@@ -1,6 +1,6 @@
 module github.com/karin0/koori
 
-go 1.26.4
+go 1.27.0
 
 require (
 	github.com/go-telegram/bot v1.31.1

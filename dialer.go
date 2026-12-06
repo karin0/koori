@@ -208,19 +208,20 @@ func newSSHDialer(spec ServerSpec, hostKey ssh.HostKeyCallback) sshDialer {
 	}
 }
 
-func (d sshDialer) Open(ctx context.Context, name string) (Session, error) {
+func (d sshDialer) clientConfig() (*ssh.ClientConfig, error) {
 	auth, err := sshAuthMethods(d.identityFile)
 	if err != nil {
 		return nil, err
 	}
-
-	cfg := &ssh.ClientConfig{
+	return &ssh.ClientConfig{
 		User:            d.user,
 		Auth:            auth,
 		HostKeyCallback: d.hostKey,
 		Timeout:         sshLoginTimeout,
-		// Align priorities with OpenSSH. Go defaults to ECDSA over Ed25519,
+		// The post-quantum composite key comes first, although OpenSSH and Go both
+		// list it last. The rest follow OpenSSH, which puts Ed25519 before ECDSA.
 		HostKeyAlgorithms: []string{
+			ssh.KeyAlgoMLDSA44Ed25519,
 			ssh.KeyAlgoED25519,
 			ssh.KeyAlgoECDSA256,
 			ssh.KeyAlgoECDSA384,
@@ -228,6 +229,13 @@ func (d sshDialer) Open(ctx context.Context, name string) (Session, error) {
 			ssh.KeyAlgoRSASHA256,
 			ssh.KeyAlgoRSASHA512,
 		},
+	}, nil
+}
+
+func (d sshDialer) Open(ctx context.Context, name string) (Session, error) {
+	cfg, err := d.clientConfig()
+	if err != nil {
+		return nil, err
 	}
 
 	dialer := &net.Dialer{Timeout: sshLoginTimeout, KeepAlive: keepaliveInterval}

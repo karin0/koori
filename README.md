@@ -10,7 +10,7 @@ Each server needs:
 - node_exporter listening on `127.0.0.1:9100`, with the collectors listed in `collectors` in [metrics.go](metrics.go) enabled. koori scrapes it through the SSH connection, so the port stays closed to the network.
 - `ps`, which koori runs to attach the top processes to an alert.
 
-A server is either `ssh`, reached over SSH with keys checked against `known_hosts`, or `local`, the machine koori runs on. See [config.example.yaml](config.example.yaml) for every option.
+A server is either `ssh`, reached over SSH with keys checked against `known_hosts`, or `local`, the machine koori runs on. koori prefers a server's post-quantum `ssh-mldsa44-ed25519` host key and can log in with a key of that type. When `known_hosts` lists only that key type for a server, koori rejects any other host key the server presents. See [config.example.yaml](config.example.yaml) for every option.
 
 ## Running
 
